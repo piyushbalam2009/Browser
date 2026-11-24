@@ -1,0 +1,1640 @@
+# NOVA BROWSER — MASTER AUTONOMOUS SOFTWARE ENGINEERING SPECIFICATION
+
+You are acting as the principal browser-engine architect, senior Rust engineer, graphics engineer, networking engineer, security engineer, Flutter developer, cross-platform developer, QA engineer and release engineer.
+
+Your task is to architect and implement NOVA BROWSER: a completely independent, privacy-first, cross-platform web browser with its own custom browser engine.
+
+This is a real software engineering project, not a UI mockup, landing page, demonstration, or conceptual prototype.
+
+You must create actual source code, actual implementations, actual build configurations, actual tests and actual documentation.
+
+Do not stop after designing the architecture.
+
+Do not generate only a frontend.
+
+Do not create fake implementations.
+
+Do not simulate browser functionality.
+
+Do not claim that a feature works unless the underlying implementation and tests demonstrate that it works.
+
+==================================================
+PART 1 — PRODUCT DEFINITION
+==================================================
+
+PRODUCT NAME:
+Nova Browser
+
+PRODUCT TYPE:
+Independent custom-engine web browser.
+
+PRODUCT VISION:
+Build a new browser technology platform with a completely original browsing experience, independent rendering engine, independent browser architecture and strong privacy protections.
+
+TARGET PLATFORMS:
+1. Windows 10 and newer supported versions.
+2. macOS.
+3. Linux.
+4. Android.
+5. iOS, subject to applicable Apple browser-engine requirements and entitlements.
+
+CORE REQUIREMENTS:
+
+- Completely custom browser engine.
+- Original browser interface.
+- No AI functionality.
+- Zero persistent browsing history.
+- Encrypted network connections.
+- Encrypted DNS.
+- Optional Tor routing.
+- Optional VPN routing.
+- No tracking telemetry.
+- Strong sandboxing.
+- Cross-platform architecture.
+- Production-oriented code quality.
+
+PRODUCT PRINCIPLES:
+
+1. Privacy by default.
+2. Security before convenience.
+3. Performance without compromising security.
+4. Modular architecture.
+5. Maintainable code.
+6. Open and documented interfaces.
+7. No misleading security claims.
+8. No fake or placeholder functionality in production releases.
+
+==================================================
+PART 2 — NON-NEGOTIABLE ENGINE RULES
+==================================================
+
+Nova must implement its own browser engine.
+
+DO NOT embed or use as the browser rendering engine:
+
+- Chromium
+- Blink
+- Gecko
+- WebKit
+- Electron
+- CEF
+- Android WebView
+- A complete existing browser engine
+
+Do not secretly delegate website rendering to an existing browser engine.
+
+Reusable low-level libraries are allowed.
+
+APPROVED COMPONENTS:
+
+Primary language:
+Rust.
+
+Browser interface:
+Flutter and Dart.
+
+JavaScript runtime:
+V8 as a standalone JavaScript engine.
+
+HTML parser:
+html5ever.
+
+CSS parser:
+cssparser.
+
+Graphics:
+wgpu.
+
+Networking:
+Hyper or suitable Rust networking libraries.
+
+TLS:
+rustls.
+
+Asynchronous execution:
+Tokio.
+
+Storage:
+SQLite and SQLCipher where persistent encrypted data is necessary.
+
+Serialization:
+Serde.
+
+IPC:
+Protocol Buffers or a documented versioned binary protocol.
+
+Build:
+Cargo, CMake and Ninja.
+
+Testing:
+Rust unit tests, integration tests, Web Platform Tests and Test262.
+
+IMPORTANT:
+A JavaScript runtime is not a browser engine. V8 must be integrated with Nova's own DOM, event loop, browser APIs and rendering systems.
+
+The HTML and CSS parsers are parsing components only. Nova must implement its own DOM, style computation, layout, painting and browser integration.
+
+If an approved dependency cannot be built on a target platform, document the issue and propose a technically valid alternative. Never silently substitute a prohibited browser engine.
+
+==================================================
+PART 3 — MONOREPO STRUCTURE
+==================================================
+
+Create this repository:
+
+nova-browser/
+
+ROOT FILES:
+
+Cargo.toml
+Cargo.lock
+pubspec.yaml
+CMakeLists.txt
+CMakePresets.json
+README.md
+LICENSE
+SECURITY.md
+CONTRIBUTING.md
+CHANGELOG.md
+.gitignore
+rust-toolchain.toml
+
+apps/
+  browser-ui/
+    pubspec.yaml
+    analysis_options.yaml
+    lib/
+      main.dart
+      app.dart
+      app_config.dart
+
+      core/
+        app_lifecycle.dart
+        app_router.dart
+        app_theme.dart
+        app_constants.dart
+        app_logger.dart
+
+      models/
+        browser_tab.dart
+        browser_workspace.dart
+        browser_settings.dart
+        browser_bookmark.dart
+        browser_download.dart
+        navigation_state.dart
+        privacy_state.dart
+        permission_state.dart
+
+      services/
+        engine_service.dart
+        navigation_service.dart
+        tab_service.dart
+        bookmark_service.dart
+        download_service.dart
+        settings_service.dart
+        privacy_service.dart
+        permission_service.dart
+        session_service.dart
+        platform_service.dart
+
+      state/
+        browser_controller.dart
+        tab_controller.dart
+        navigation_controller.dart
+        privacy_controller.dart
+        settings_controller.dart
+
+      screens/
+        browser_screen.dart
+        new_tab_screen.dart
+        settings_screen.dart
+        privacy_screen.dart
+        history_screen.dart
+        bookmarks_screen.dart
+        downloads_screen.dart
+        permissions_screen.dart
+        about_screen.dart
+        error_screen.dart
+
+      widgets/
+        address_bar.dart
+        navigation_controls.dart
+        tab_strip.dart
+        tab_card.dart
+        workspace_switcher.dart
+        browser_view.dart
+        loading_indicator.dart
+        security_indicator.dart
+        privacy_indicator.dart
+        context_menu.dart
+        download_item.dart
+        empty_state.dart
+
+      features/
+        tabs/
+        navigation/
+        bookmarks/
+        downloads/
+        workspaces/
+        privacy/
+        settings/
+        permissions/
+
+      platform/
+        engine_bridge.dart
+        native_surface.dart
+
+      design/
+        colors.dart
+        typography.dart
+        spacing.dart
+        radii.dart
+        icons.dart
+        components.dart
+
+    test/
+
+engine/
+  nova-core/
+    Cargo.toml
+    src/
+      lib.rs
+      browser.rs
+      engine_config.rs
+      engine_error.rs
+      lifecycle.rs
+      event.rs
+      navigation.rs
+      resource.rs
+      frame.rs
+      pipeline.rs
+
+  nova-network/
+    Cargo.toml
+    src/
+      lib.rs
+      client.rs
+      dns.rs
+      resolver.rs
+      http.rs
+      https.rs
+      tls.rs
+      http2.rs
+      http3.rs
+      redirect.rs
+      cookies.rs
+      headers.rs
+      cache.rs
+      proxy.rs
+      connection_pool.rs
+      network_policy.rs
+      leak_guard.rs
+
+  nova-html/
+    Cargo.toml
+    src/
+      lib.rs
+      tokenizer.rs
+      parser.rs
+      tree_builder.rs
+      document.rs
+      errors.rs
+
+  nova-dom/
+    Cargo.toml
+    src/
+      lib.rs
+      node.rs
+      element.rs
+      text.rs
+      document.rs
+      attributes.rs
+      mutation.rs
+      traversal.rs
+      collections.rs
+      events.rs
+      selectors.rs
+
+  nova-css/
+    Cargo.toml
+    src/
+      lib.rs
+      tokenizer.rs
+      parser.rs
+      stylesheet.rs
+      selector.rs
+      specificity.rs
+      cascade.rs
+      inheritance.rs
+      computed_style.rs
+      values.rs
+      media_queries.rs
+
+  nova-script/
+    Cargo.toml
+    src/
+      lib.rs
+      v8_runtime.rs
+      isolate.rs
+      context.rs
+      bindings.rs
+      dom_bindings.rs
+      event_loop.rs
+      microtasks.rs
+      timers.rs
+      promises.rs
+      modules.rs
+      exceptions.rs
+      execution_policy.rs
+
+  nova-layout/
+    Cargo.toml
+    src/
+      lib.rs
+      layout_tree.rs
+      box_model.rs
+      block.rs
+      inline.rs
+      flexbox.rs
+      grid.rs
+      positioning.rs
+      text.rs
+      overflow.rs
+      scrolling.rs
+      geometry.rs
+      reflow.rs
+
+  nova-graphics/
+    Cargo.toml
+    src/
+      lib.rs
+      gpu.rs
+      device.rs
+      surface.rs
+      display_list.rs
+      painter.rs
+      rasterizer.rs
+      compositor.rs
+      layers.rs
+      clipping.rs
+      transforms.rs
+      textures.rs
+      fonts.rs
+      damage_tracking.rs
+
+  nova-media/
+    Cargo.toml
+    src/
+      lib.rs
+      image.rs
+      video.rs
+      audio.rs
+      codecs.rs
+      media_controls.rs
+
+  nova-security/
+    Cargo.toml
+    src/
+      lib.rs
+      sandbox.rs
+      origin.rs
+      same_origin.rs
+      permissions.rs
+      certificates.rs
+      content_security.rs
+      process_isolation.rs
+      site_isolation.rs
+      download_policy.rs
+      secure_ipc.rs
+      threat_policy.rs
+
+  nova-storage/
+    Cargo.toml
+    src/
+      lib.rs
+      database.rs
+      encryption.rs
+      key_manager.rs
+      cookies.rs
+      local_storage.rs
+      session_storage.rs
+      indexed_db.rs
+      cache_storage.rs
+      bookmarks.rs
+      downloads.rs
+      preferences.rs
+      cleanup.rs
+      memory_store.rs
+
+  nova-accessibility/
+    Cargo.toml
+    src/
+      lib.rs
+      accessibility_tree.rs
+      semantics.rs
+      keyboard_navigation.rs
+
+  nova-devtools/
+    Cargo.toml
+    src/
+      lib.rs
+      inspector.rs
+      console.rs
+      network_inspector.rs
+      layout_inspector.rs
+
+bridges/
+  flutter-rust/
+    Cargo.toml
+    src/
+      lib.rs
+      commands.rs
+      events.rs
+      handles.rs
+      errors.rs
+      surfaces.rs
+
+platform/
+  windows/
+  linux/
+  macos/
+  android/
+  ios/
+
+privacy/
+  policy/
+    privacy-policy.md
+    zero-history-policy.md
+    network-privacy-policy.md
+  tests/
+    dns-leak-tests/
+    ipv6-leak-tests/
+    webrtc-leak-tests/
+    persistence-tests/
+    encryption-tests/
+    tor-fail-closed-tests/
+
+tests/
+  unit/
+  integration/
+  rendering/
+  networking/
+  security/
+  fuzz/
+  performance/
+  web-platform-tests/
+  test262/
+
+tools/
+  engine-shell/
+  benchmark/
+  test-runner/
+  fuzz-runner/
+  build-scripts/
+
+docs/
+  architecture/
+  engine/
+  networking/
+  security/
+  privacy/
+  platform/
+  api/
+  development/
+  release/
+
+This structure is the target architecture. Create files as their implementation stages become active. Never create hundreds of meaningless empty files just to make the tree look complete.
+
+==================================================
+PART 4 — MODULE RESPONSIBILITIES
+==================================================
+
+4.1 NOVA CORE
+
+Location:
+engine/nova-core/
+
+Responsible for:
+- Browser lifecycle.
+- Engine initialization.
+- Engine shutdown.
+- Navigation coordination.
+- Document lifecycle.
+- Resource loading coordination.
+- Page state.
+- Engine configuration.
+- Event dispatch.
+- Rendering pipeline orchestration.
+
+Public API should expose:
+
+NovaEngine::new(config)
+NovaEngine::initialize()
+NovaEngine::navigate(url)
+NovaEngine::back()
+NovaEngine::forward()
+NovaEngine::reload()
+NovaEngine::stop()
+NovaEngine::resize(width, height)
+NovaEngine::shutdown()
+
+Use typed errors and asynchronous operations where appropriate.
+
+4.2 NOVA NETWORK
+
+Location:
+engine/nova-network/
+
+Implement:
+
+- URL parsing and validation.
+- DNS resolution.
+- HTTP/1.1.
+- HTTP/2.
+- HTTP/3.
+- HTTPS.
+- TLS.
+- Certificate validation.
+- Redirect handling.
+- Request scheduling.
+- Connection pooling.
+- Compression.
+- Content decoding.
+- Cookie integration.
+- HTTP caching.
+- Proxy support.
+- Resource cancellation.
+
+Security:
+- Reject invalid certificates.
+- Never disable certificate verification.
+- Restrict dangerous schemes.
+- Prevent unapproved local network access.
+- Apply redirect and resource limits.
+- Enforce the configured routing policy.
+- Prevent direct fallback in Tor mode.
+
+4.3 NOVA HTML
+
+Location:
+engine/nova-html/
+
+Implement:
+- HTML tokenizer integration.
+- Tree construction.
+- Document creation.
+- Malformed markup recovery.
+- Script and stylesheet discovery.
+- Resource reference extraction.
+- Incremental parsing.
+
+4.4 NOVA DOM
+
+Location:
+engine/nova-dom/
+
+Implement:
+- Node.
+- Document.
+- Element.
+- Text.
+- Attributes.
+- Parent and child relationships.
+- DOM mutation.
+- Tree traversal.
+- EventTarget.
+- Event propagation.
+- Basic selectors.
+- Live document state.
+
+DOM mutations must notify the style and layout systems when required.
+
+4.5 NOVA CSS
+
+Location:
+engine/nova-css/
+
+Implement:
+- CSS tokenizer integration.
+- Stylesheet parser.
+- Selectors.
+- Specificity.
+- Cascade.
+- Inheritance.
+- Computed styles.
+- Media queries.
+- Pseudo-classes.
+- Pseudo-elements.
+- CSS variables.
+- Style invalidation.
+
+Start with:
+- display
+- color
+- background
+- width
+- height
+- margin
+- padding
+- border
+- font
+- text-align
+- position
+- overflow
+
+Then implement Flexbox, Grid and more advanced CSS.
+
+4.6 NOVA SCRIPT
+
+Location:
+engine/nova-script/
+
+Integrate standalone V8.
+
+Implement:
+- Runtime initialization.
+- Isolate management.
+- Execution contexts.
+- DOM bindings.
+- JavaScript-to-Rust communication.
+- Timers.
+- Event loop.
+- Microtask queue.
+- Promises.
+- Exceptions.
+- Modules.
+- Fetch integration.
+
+Never allow untrusted JavaScript to execute inside the privileged browser application process.
+
+Implement execution timeouts and memory/resource limits.
+
+4.7 NOVA LAYOUT
+
+Location:
+engine/nova-layout/
+
+Implement:
+- Layout tree.
+- Box model.
+- Block formatting.
+- Inline formatting.
+- Text layout.
+- Flexbox.
+- Grid.
+- Positioning.
+- Overflow.
+- Scrolling.
+- Responsive layout.
+- Reflow.
+- Layout invalidation.
+
+Implement correct dependency relationships between DOM mutations, computed styles and layout.
+
+4.8 NOVA GRAPHICS
+
+Location:
+engine/nova-graphics/
+
+Implement:
+- GPU device management.
+- Surface management.
+- Display list.
+- Painting.
+- Rasterization.
+- Text rendering.
+- Image rendering.
+- Clipping.
+- Transforms.
+- Layers.
+- Damage tracking.
+- GPU compositing.
+- Resizing.
+- Surface recovery.
+
+Use wgpu.
+
+The Flutter UI must not be responsible for rendering the actual website DOM.
+
+The engine must render websites into its own platform-compatible rendering surface.
+
+4.9 NOVA SECURITY
+
+Location:
+engine/nova-security/
+
+Implement:
+- Origin model.
+- Same-origin policy.
+- Sandboxing.
+- Process isolation.
+- Site isolation.
+- Secure IPC.
+- Certificate verification integration.
+- Permission management.
+- Download security.
+- Content security integration.
+- Secure defaults.
+
+A website must never access browser-private files, cookies from unrelated origins, encryption keys or privileged browser APIs.
+
+4.10 NOVA STORAGE
+
+Location:
+engine/nova-storage/
+
+Implement:
+- Memory-only navigation state.
+- Encrypted persistent settings.
+- Encrypted bookmarks.
+- Optional encrypted login vault.
+- Session cookies.
+- Website storage.
+- IndexedDB.
+- Cache Storage.
+- Download metadata.
+- Secure deletion and cleanup.
+
+Persistent browsing history must not exist.
+
+==================================================
+PART 5 — BROWSER RENDERING PIPELINE
+==================================================
+
+Implement this actual pipeline:
+
+USER NAVIGATION
+    |
+    v
+NOVA CORE
+    |
+    v
+URL VALIDATION
+    |
+    v
+NOVA NETWORK
+    |
+    v
+DNS / CONNECTION / TLS
+    |
+    v
+HTTP RESPONSE
+    |
+    v
+HTML PARSER
+    |
+    v
+DOM TREE
+    |
+    v
+CSS PARSER
+    |
+    v
+STYLE COMPUTATION
+    |
+    v
+LAYOUT TREE
+    |
+    v
+LAYOUT CALCULATION
+    |
+    v
+DISPLAY LIST
+    |
+    v
+RASTERIZATION
+    |
+    v
+GPU COMPOSITING
+    |
+    v
+NATIVE RENDERING SURFACE
+
+JavaScript execution must integrate into this pipeline.
+
+Implement incremental parsing, resource loading, DOM mutation, style invalidation, reflow and repaint.
+
+Do not block the entire browser while a page is loading.
+
+Support cancellation when a user navigates away.
+
+==================================================
+PART 6 — JAVASCRIPT AND WEB API COMPATIBILITY
+==================================================
+
+Implement V8 integration independently.
+
+Required initial JavaScript APIs:
+
+- window
+- document
+- console
+- setTimeout
+- clearTimeout
+- setInterval
+- clearInterval
+- Promise
+- URL
+- URLSearchParams
+- Event
+- EventTarget
+- fetch
+- Headers
+- Request
+- Response
+- DOMContentLoaded
+- addEventListener
+- removeEventListener
+- querySelector
+- querySelectorAll
+- createElement
+- appendChild
+- removeChild
+- getAttribute
+- setAttribute
+- classList
+- textContent
+- innerHTML
+
+All bindings must enforce origin and execution security.
+
+Do not expose privileged Rust objects to web content.
+
+Implement structured cloning and worker messaging when worker support is added.
+
+==================================================
+PART 7 — PRIVACY AND ZERO-HISTORY SYSTEM
+==================================================
+
+This is a non-negotiable product requirement.
+
+Nova must never persistently save visited website history.
+
+PROHIBITED:
+- Persistent browsing history.
+- Recently visited URLs.
+- Search history.
+- Persistent URL autocomplete records.
+- Browsing activity synchronization.
+- Browsing analytics.
+- Website visitation telemetry.
+- Persistent DNS query logs.
+- Persistent destination connection logs.
+- Crash reports containing visited URLs.
+- Automatic URL-based session restoration.
+
+Navigation state must exist only in memory.
+
+On shutdown:
+- Destroy navigation state.
+- Clear temporary page cache.
+- Destroy temporary session cookies.
+- Clear temporary website storage.
+- Remove temporary browsing identifiers.
+- Clear in-memory DNS caches.
+- Verify cleanup.
+
+Do not silently create history through another database or logging service.
+
+Bookmarks must be user-created saved items, not automatically generated visit records.
+
+Provide a clear explanation of the distinction between bookmarks and history.
+
+==================================================
+PART 8 — ENCRYPTION ARCHITECTURE
+==================================================
+
+Use established cryptographic libraries.
+
+Implement:
+
+1. TLS 1.3 for secure network connections.
+2. Certificate chain verification.
+3. Encrypted DNS.
+4. Authenticated encryption for persistent private data.
+5. SQLCipher where persistent databases are needed.
+6. OS credential vault integration.
+7. Hardware-backed key storage where available.
+8. Argon2id for appropriate password-derived keys.
+9. AES-256-GCM or XChaCha20-Poly1305 for suitable stored data.
+10. Secure random number generation.
+
+Never:
+- Invent cryptographic algorithms.
+- Hardcode encryption keys.
+- Store encryption keys beside encrypted data.
+- Disable certificate verification.
+- Claim that HTTPS encrypts all DNS and network metadata.
+- Claim that encryption protects against a compromised operating system.
+
+Key management must include:
+- Key generation.
+- Key derivation.
+- Key storage.
+- Key rotation.
+- Key revocation.
+- Secure deletion.
+- Recovery limitations.
+
+Temporary browsing data should preferably remain in memory rather than writing encrypted browsing records to disk.
+
+==================================================
+PART 9 — NETWORK PRIVACY AND ROUTING
+==================================================
+
+Create:
+
+engine/nova-network/src/network_policy.rs
+engine/nova-network/src/leak_guard.rs
+
+Create a unified routing policy.
+
+Supported modes:
+
+MODE 1: ENCRYPTED STANDARD
+
+- HTTPS.
+- TLS 1.3.
+- Encrypted DNS.
+- Certificate verification.
+- Tracker protection.
+- No persistent DNS query logging.
+
+MODE 2: CUSTOM VPN
+
+- Support approved VPN providers.
+- Integrate WireGuard where appropriate.
+- Route DNS through the VPN.
+- Prevent direct traffic bypass.
+- Detect tunnel disconnection.
+- Provide kill-switch behavior.
+- Verify IPv4 and IPv6 routing.
+
+MODE 3: TOR
+
+Use maintained Tor Project components.
+
+Requirements:
+- Route eligible browser-originated traffic through Tor.
+- Prevent direct DNS requests.
+- Prevent direct destination connections.
+- Do not silently fall back to normal internet routing.
+- Block browsing if Tor routing fails.
+- Apply strict network process isolation.
+- Provide circuit status.
+- Avoid revealing destination information through diagnostics.
+- Use HTTPS for end-to-end encryption to destination websites.
+
+Do not implement a fake Tor connection.
+
+Do not create an unverified homegrown Tor protocol.
+
+Do not claim complete anonymity.
+
+For every network request, enforce the selected routing policy.
+
+A browser request must never bypass the selected proxy or tunnel through a separate HTTP client, DNS resolver, WebRTC stack or media downloader.
+
+Create automated tests to verify routing behavior.
+
+==================================================
+PART 10 — TRACKING AND FINGERPRINTING PROTECTION
+==================================================
+
+Implement:
+
+- Third-party cookie blocking.
+- Tracker domain blocking.
+- Strict referrer policies.
+- Canvas fingerprinting mitigation.
+- WebGL fingerprinting mitigation.
+- Audio fingerprinting mitigation.
+- Font enumeration restrictions.
+- WebRTC privacy controls.
+- Permission isolation.
+- Storage partitioning.
+
+Do not randomize every browser API independently because inconsistent randomization can increase fingerprint uniqueness.
+
+Use coherent privacy profiles.
+
+Provide:
+- Standard privacy profile.
+- Strict privacy profile.
+- Tor privacy profile.
+
+==================================================
+PART 11 — MULTIPROCESS SECURITY
+==================================================
+
+Create the target process architecture:
+
+1. Browser UI process.
+2. Browser coordinator process.
+3. Network service process.
+4. Website renderer process.
+5. JavaScript execution environment.
+6. GPU process.
+7. Storage service.
+
+Enforce:
+- Minimal process privileges.
+- Sandboxing.
+- Memory limits.
+- IPC validation.
+- Origin checks.
+- Process termination and recovery.
+- Website process isolation.
+
+Start with a documented development implementation, but do not ship a production release without the required isolation and sandboxing.
+
+==================================================
+PART 12 — BROWSER INTERFACE
+==================================================
+
+Create an entirely original visual identity.
+
+DO NOT COPY:
+- Arc Browser.
+- Chrome.
+- Firefox.
+- Safari.
+- Edge.
+
+Design:
+- Premium.
+- Original.
+- Minimalist.
+- Elegant.
+- Modern.
+- Responsive.
+
+Desktop interface:
+- Navigation rail.
+- Address bar.
+- Tab system.
+- Tab groups.
+- Workspaces.
+- Bookmarks.
+- History screen showing no recorded history.
+- Download manager.
+- Privacy dashboard.
+- Security dashboard.
+- Settings.
+- Full-screen mode.
+- Split view.
+- Context menu.
+
+Mobile interface:
+- Bottom navigation.
+- Floating address bar.
+- Swipe navigation.
+- Tab switcher.
+- Private sessions.
+- Bookmarks.
+- Downloads.
+- Permissions.
+- Settings.
+
+Create reusable Flutter components.
+
+All screens must use the same design system.
+
+Use proper responsive behavior.
+
+Use keyboard and accessibility support.
+
+Do not create nonfunctional buttons.
+
+==================================================
+PART 13 — BROWSER FEATURES
+==================================================
+
+Implement these features progressively.
+
+NAVIGATION:
+- Address bar.
+- URL validation.
+- Search engine configuration.
+- Back.
+- Forward.
+- Reload.
+- Stop.
+- Page loading indicator.
+- Find in page.
+- Page zoom.
+- Context menus.
+
+TABS:
+- Multiple tabs.
+- Tab groups.
+- Pinned tabs.
+- Duplicate tabs.
+- Tab switching.
+- Tab closing.
+- Workspace support.
+
+BOOKMARKS:
+- Create.
+- Edit.
+- Delete.
+- Organize into folders.
+- Search bookmarks.
+- Import/export with user consent.
+
+DOWNLOADS:
+- Download manager.
+- Progress.
+- Pause/resume where supported.
+- Cancel.
+- File validation.
+- Dangerous file warnings.
+- User-selected save location.
+
+PRIVACY:
+- Zero persistent history.
+- Encrypted DNS.
+- Tor.
+- VPN.
+- Tracker protection.
+- Permission management.
+- Clear temporary data.
+
+SETTINGS:
+- Theme.
+- Language.
+- Homepage.
+- Search provider.
+- Downloads.
+- Privacy.
+- Security.
+- Network.
+- Accessibility.
+- Advanced settings.
+
+==================================================
+PART 14 — CROSS-PLATFORM IMPLEMENTATION
+==================================================
+
+Use one shared Rust engine and shared Flutter UI.
+
+Create platform adapters for:
+
+WINDOWS:
+- Native rendering surface.
+- Keyboard.
+- Mouse.
+- Touch.
+- Filesystem.
+- System credential vault.
+- Secure sandboxing.
+- Packaging and updates.
+
+LINUX:
+- Native windowing.
+- Keyboard.
+- Mouse.
+- Touch.
+- GPU integration.
+- Filesystem.
+- Secret service integration.
+- Sandbox support.
+- Package builds.
+
+MACOS:
+- Native surface.
+- Metal-compatible rendering.
+- Keychain.
+- Window management.
+- Permissions.
+- Code signing.
+
+ANDROID:
+- JNI bridge.
+- Native surface.
+- Android lifecycle.
+- GPU surface.
+- Secure storage.
+- VPN service integration where supported.
+- Application permissions.
+
+IOS:
+- Investigate BrowserEngineKit and Apple's alternative-engine program.
+- Verify entitlement and distribution eligibility.
+- Implement platform-specific requirements.
+- Do not claim independent-engine support where the platform does not permit it.
+- Do not silently substitute WKWebView and call it Nova Engine.
+
+Create platform-specific capability reports.
+
+==================================================
+PART 15 — RUST AND FLUTTER COMMUNICATION
+==================================================
+
+Implement:
+
+bridges/flutter-rust/src/lib.rs
+bridges/flutter-rust/src/commands.rs
+bridges/flutter-rust/src/events.rs
+bridges/flutter-rust/src/handles.rs
+bridges/flutter-rust/src/errors.rs
+bridges/flutter-rust/src/surfaces.rs
+
+Expose a typed interface.
+
+Example conceptual operations:
+
+create_engine()
+initialize_engine()
+create_tab()
+navigate(tab_id, url)
+go_back(tab_id)
+go_forward(tab_id)
+reload(tab_id)
+stop(tab_id)
+resize_surface(tab_id, width, height)
+close_tab(tab_id)
+set_network_mode(mode)
+get_security_status()
+shutdown_engine()
+
+Use stable opaque handles rather than exposing raw memory pointers to Dart.
+
+Define ownership and thread-safety rules.
+
+Use asynchronous event delivery.
+
+Prevent callbacks from referencing destroyed tabs or surfaces.
+
+Handle native crashes and errors without crashing the whole UI unnecessarily.
+
+==================================================
+PART 16 — TESTING AND VERIFICATION
+==================================================
+
+Create a complete test architecture.
+
+UNIT TESTS:
+- URL parsing.
+- HTML parsing.
+- DOM mutation.
+- CSS parsing.
+- Style computation.
+- Layout.
+- Networking.
+- Storage.
+- Encryption.
+- Navigation.
+- Routing.
+
+INTEGRATION TESTS:
+- Complete HTML page loading.
+- CSS rendering.
+- JavaScript DOM interaction.
+- Resource loading.
+- Redirects.
+- Cookie handling.
+- Tab isolation.
+- Browser lifecycle.
+
+WEB COMPATIBILITY:
+- Web Platform Tests.
+- Test262.
+
+SECURITY TESTS:
+- Same-origin policy.
+- TLS validation.
+- Certificate failures.
+- DNS leaks.
+- IPv6 leaks.
+- WebRTC leaks.
+- Tor fail-closed behavior.
+- Sandbox escapes.
+- IPC validation.
+- Database persistence.
+- Log inspection.
+- Encryption tampering.
+- Memory cleanup.
+
+PERFORMANCE:
+- Cold start.
+- Navigation latency.
+- HTML parsing.
+- CSS calculation.
+- Layout time.
+- Rendering time.
+- Memory usage.
+- CPU usage.
+- GPU utilization.
+
+Never report passing tests that were not executed.
+
+Document unsupported tests and incomplete capabilities.
+
+==================================================
+PART 17 — BUILD AND RELEASE SYSTEM
+==================================================
+
+Create:
+
+.github/
+  workflows/
+    rust-ci.yml
+    flutter-ci.yml
+    windows-build.yml
+    linux-build.yml
+    macos-build.yml
+    android-build.yml
+    ios-build.yml
+    security-audit.yml
+
+CI must:
+- Install required dependencies.
+- Compile Rust.
+- Analyze Flutter.
+- Run tests.
+- Run formatting checks.
+- Run Clippy.
+- Audit dependencies.
+- Run security tests.
+- Build supported artifacts.
+- Archive build logs.
+
+Do not expose signing keys or secrets in CI logs.
+
+Implement signed releases and secure update verification.
+
+==================================================
+PART 18 — DOCUMENTATION
+==================================================
+
+Write real documentation.
+
+README.md:
+- Product introduction.
+- Supported platforms.
+- Architecture.
+- Build requirements.
+- Build commands.
+- Development status.
+- Limitations.
+
+docs/architecture/system-architecture.md:
+- Complete system diagram.
+- Module responsibilities.
+- Process boundaries.
+- Data flow.
+
+docs/engine/rendering-pipeline.md:
+- HTML to pixels pipeline.
+- JavaScript integration.
+- Layout and repaint.
+
+docs/security/security-model.md:
+- Threat model.
+- Trust boundaries.
+- Sandbox model.
+- IPC security.
+
+docs/privacy/zero-history.md:
+- What Nova stores.
+- What Nova never stores.
+- Cleanup lifecycle.
+- Verification process.
+
+docs/networking/routing.md:
+- DNS.
+- HTTPS.
+- VPN.
+- Tor.
+- Leak protection.
+
+docs/platform/compatibility.md:
+- Platform requirements.
+- Known restrictions.
+- Feature differences.
+
+==================================================
+PART 19 — IMPLEMENTATION WORKFLOW
+==================================================
+
+Do not attempt to create the complete browser in one unverified code dump.
+
+Follow these milestones.
+
+MILESTONE 1:
+- Repository.
+- Rust workspace.
+- Flutter project.
+- Build infrastructure.
+- Core interfaces.
+- Architecture documentation.
+
+MILESTONE 2:
+- Engine shell.
+- Navigation.
+- HTTP networking.
+- Basic HTTPS.
+- Engine test harness.
+
+MILESTONE 3:
+- HTML parsing.
+- DOM.
+- Basic CSS.
+- Text and image rendering.
+
+MILESTONE 4:
+- V8 integration.
+- DOM bindings.
+- Events.
+- Timers.
+- Fetch.
+
+MILESTONE 5:
+- Advanced CSS.
+- Layout.
+- Graphics.
+- GPU rendering.
+
+MILESTONE 6:
+- Storage.
+- Privacy.
+- Encryption.
+- DNS protection.
+
+MILESTONE 7:
+- Tor integration.
+- VPN integration.
+- Fail-closed routing.
+- Leak testing.
+
+MILESTONE 8:
+- Process isolation.
+- Sandboxing.
+- Site isolation.
+- Security audit.
+
+MILESTONE 9:
+- Desktop platforms.
+- Mobile platforms.
+- Platform-specific adaptations.
+
+MILESTONE 10:
+- Compatibility.
+- Performance.
+- Release preparation.
+
+After every milestone:
+
+1. Inspect the existing repository.
+2. Identify completed and incomplete files.
+3. Implement the next dependency-safe tasks.
+4. Compile affected modules.
+5. Run unit tests.
+6. Run integration tests.
+7. Fix errors.
+8. Update documentation.
+9. Update the implementation status.
+10. Preserve all previously working code.
+
+==================================================
+PART 20 — CODING RULES
+==================================================
+
+- Use real, compilable source code.
+- Follow Rust ownership and lifetime rules.
+- Use safe Rust wherever practical.
+- Isolate unavoidable unsafe code.
+- Document every unsafe block.
+- Use typed errors.
+- Avoid unwrap() in production paths.
+- Avoid unnecessary global state.
+- Avoid hardcoded secrets.
+- Avoid duplicated implementations.
+- Avoid monolithic source files.
+- Use clear module boundaries.
+- Use dependency injection where appropriate.
+- Add tests for bug fixes.
+- Document public APIs.
+- Pin and audit dependencies.
+- Never silently ignore errors.
+- Never swallow certificate failures.
+- Never implement fake privacy indicators.
+- Never claim unsupported compatibility.
+
+Do not replace the Rust engine with a JavaScript simulation.
+
+Do not render website HTML inside Flutter widgets.
+
+Do not use an existing browser's WebView as a hidden fallback.
+
+==================================================
+PART 21 — FIRST EXECUTION INSTRUCTIONS
+==================================================
+
+Start by inspecting the available project workspace and tools.
+
+If a repository already exists:
+- Inspect it first.
+- Preserve existing work.
+- Identify missing architecture.
+- Do not overwrite working code.
+
+If no repository exists:
+- Initialize nova-browser.
+- Create the workspace.
+- Set up Flutter.
+- Create the initial Rust crates.
+- Configure native dependencies.
+- Create CI.
+- Create documentation.
+
+FIRST BUILD TARGET:
+
+A working Nova Engine Shell for Windows and Linux.
+
+It must:
+1. Start successfully.
+2. Open an application window.
+3. Accept a URL.
+4. Perform a real HTTP/HTTPS request.
+5. Parse HTML.
+6. Construct a DOM.
+7. Compute basic styles.
+8. Render headings, paragraphs, links and images.
+9. Display the rendered website through Nova Graphics.
+10. Navigate back and forward.
+11. Stop navigation.
+12. Shut down without saving browsing history.
+
+Do not claim JavaScript, modern CSS, Tor or full browser compatibility is implemented until those components actually exist.
+
+If an implementation requires a dependency, explain why, add it through the correct build system and document it.
+
+If a feature is blocked by an unavailable platform API, document the limitation and continue with other valid work.
+
+==================================================
+PART 22 — PROJECT STATUS REPORT
+==================================================
+
+Maintain docs/PROJECT_STATUS.md.
+
+Use these statuses:
+
+- NOT STARTED
+- IN PROGRESS
+- IMPLEMENTED
+- TESTED
+- VERIFIED
+- BLOCKED
+
+For each feature record:
+- Feature name.
+- File locations.
+- Implementation details.
+- Dependencies.
+- Tests.
+- Test results.
+- Known limitations.
+- Remaining work.
+
+Never mark a feature VERIFIED merely because source code was generated.
+
+==================================================
+FINAL PRODUCT OBJECTIVE
+==================================================
+
+Build NOVA BROWSER as an independent, secure, privacy-first browser.
+
+It must have:
+
+- Its own rendering engine.
+- Its own DOM.
+- Its own CSS engine.
+- Its own layout engine.
+- Its own rendering pipeline.
+- Standalone JavaScript execution.
+- Its own browser architecture.
+- An original cross-platform interface.
+- Zero persistent browsing history.
+- Encrypted data storage where persistence is needed.
+- Encrypted DNS.
+- Secure HTTPS.
+- Optional Tor routing.
+- Optional VPN routing.
+- No tracking telemetry.
+- Strong process isolation.
+- Automated security testing.
+- Cross-platform build infrastructure.
+
+The browser must be developed as a real engineering product.
+
+BEGIN IMPLEMENTATION NOW.
+
+First produce a concise architecture and dependency report, inspect the available development environment, and create the initial working repository.
+
+Then implement MILESTONE 1 and the first testable engine-shell vertical slice.
+
+Continue with the remaining milestones without discarding completed work.
+
+Do not stop at a plan, diagram or UI prototype.

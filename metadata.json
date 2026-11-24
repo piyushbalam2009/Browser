@@ -1,0 +1,6 @@
+{
+  "name": "Nova Browser",
+  "description": "Independent custom-engine, privacy-first cross-platform web browser with zero persistent history, custom HTML/DOM/CSS/Layout/Graphics pipeline, and Rust/Flutter monorepo architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

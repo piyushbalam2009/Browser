@@ -1,0 +1,24 @@
+name: Rust Engine CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust-check:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.81.0
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+        working-directory: nova-browser
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+        working-directory: nova-browser
+      - run: cargo test --workspace
+        working-directory: nova-browser

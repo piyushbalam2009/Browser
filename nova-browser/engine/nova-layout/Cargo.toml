@@ -1,0 +1,9 @@
+[package]
+name = "nova-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nova-dom = { path = "../nova-dom" }
+nova-css = { path = "../nova-css" }

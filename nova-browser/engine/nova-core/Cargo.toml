@@ -1,0 +1,16 @@
+[package]
+name = "nova-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nova-network = { path = "../nova-network" }
+nova-html = { path = "../nova-html" }
+nova-dom = { path = "../nova-dom" }
+nova-css = { path = "../nova-css" }
+nova-layout = { path = "../nova-layout" }
+nova-graphics = { path = "../nova-graphics" }
+nova-security = { path = "../nova-security" }
+nova-storage = { path = "../nova-storage" }
+thiserror.workspace = true

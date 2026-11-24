@@ -1,0 +1,13 @@
+[package]
+name = "nova-flutter-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nova-core = { path = "../../engine/nova-core" }
+nova-network = { path = "../../engine/nova-network" }
+thiserror.workspace = true
